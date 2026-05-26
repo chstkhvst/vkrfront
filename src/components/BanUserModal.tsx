@@ -17,7 +17,6 @@ import { useNotification } from "./Notification";
 interface BanUserModalProps {
   open: boolean;
   onClose: () => void;
-  // selectedGroup: ReportGroupDTO | null;
   userId: string | null;
   userName?: string;
   onBanSuccess: () => Promise<void>;
@@ -28,7 +27,6 @@ export const BanUserModal: React.FC<BanUserModalProps> = ({
   onClose,
   userId,
   userName,
-  // selectedGroup,
   
   onBanSuccess,
 }) => {

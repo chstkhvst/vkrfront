@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Container, CircularProgress, Alert } from "@mui/material";
+import { Container, CircularProgress, Alert, Box } from "@mui/material";
 import { useParams, useNavigate } from "react-router-dom";
 import { EventForm } from "../components/EventForm";
 import { VolunteerEventContext } from "../context/EventContext";
@@ -133,9 +133,15 @@ export const EditEventPage: React.FC = () => {
 
     if (loading || !event || isLoading) {
         return (
-            <Container maxWidth="md" sx={{ py: 4 }}>
+            <Box 
+                sx={{ 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    alignItems: 'center', 
+                }}
+            >
                 <CircularProgress />
-            </Container>
+            </Box>
         );
     }
 

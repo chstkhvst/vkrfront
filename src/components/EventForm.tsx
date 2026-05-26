@@ -430,6 +430,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                         filterOptions={(x) => x}
                         options={suggestions}
                         value={selectedAddress}
+                        noOptionsText={'Ничего не найдено'}
                         getOptionLabel={(option) => option.display_name || ""}
                         isOptionEqualToValue={(option, value) =>
                             option.lat === value.lat && option.lon === value.lon
