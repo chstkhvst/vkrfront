@@ -49,7 +49,7 @@ describe('ReportUserModal', () => {
     });
     
     const reasonInput = screen.getByLabelText(/Причина жалобы/i);
-    await userEvent.type(reasonInput, 'Отправляет спам в личные сообщения');
+    await userEvent.type(reasonInput, 'Отправляет спам');
     
     const submitButton = screen.getByRole('button', { name: /Отправить жалобу/i });
     expect(submitButton).not.toBeDisabled();
@@ -61,7 +61,7 @@ describe('ReportUserModal', () => {
       expect(mockCreateReport).toHaveBeenCalledWith(
         expect.objectContaining({
           reportedUserId: 'user-123',
-          reportReason: 'Отправляет спам в личные сообщения',
+          reportReason: 'Отправляет спам',
         })
       );
       expect(onReportSuccessMock).toHaveBeenCalled();

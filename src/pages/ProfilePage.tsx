@@ -148,8 +148,18 @@ export const ProfilePage: React.FC = () => {
                 type="file"
                 accept="image/*"
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) setBackgroundImage(file);
+                    const file = e.target.files?.[0];
+                    if (file) {
+                        if (file.size > 5 * 1024 * 1024) {
+                            showNotification("Размер фонового изображения не должен превышать 5 МБ", "error");
+                            return;
+                        }
+                        if (!file.type.startsWith("image/")) {
+                            showNotification("Неподходящий формат", "error");
+                            return;
+                        }
+                        setBackgroundImage(file);
+                    }
                 }}
               />
               <label htmlFor="background-upload">
@@ -197,9 +207,19 @@ export const ProfilePage: React.FC = () => {
                             type="file"
                             accept="image/*"
                             onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) setImage(file);
-                            }}
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                  if (file.size > 5 * 1024 * 1024) {
+                                      showNotification("Размер изображения не должен превышать 5 МБ", "error");
+                                      return;
+                                  }
+                                  if (!file.type.startsWith("image/")) {
+                                      showNotification("Недопустимый формат", "error");
+                                      return;
+                                  }
+                                  setImage(file);
+                              }
+                          }}
                         />
                         <label htmlFor="avatar-upload">
                             <IconButton

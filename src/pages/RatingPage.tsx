@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { Star, EmojiEvents } from "@mui/icons-material";
 import { useAuth } from "../context/AuthContext";
+import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 
 export const RatingPage: React.FC = () => {
   const { getRatingMonthly, getRatingAll } = useAuth();
@@ -200,6 +201,25 @@ export const RatingPage: React.FC = () => {
                         {user.fullname}
                       </Typography>
                     )}
+                    <Stack direction="row" spacing={1} alignItems="center" mt={0.5}>
+                    <Chip
+                      icon={<WorkspacePremiumIcon />}
+                      label={user.volunteerProfile?.rank.name}
+                      size="small"
+                      sx={{
+                        height: 28,
+                        fontWeight: 700,
+                        bgcolor: "rgba(255,255,255,0.85)",
+                        backdropFilter: "blur(10px)",
+                        border: "1px solid rgba(251,191,36,0.4)",
+                        color: "#d97706",
+
+                        "& .MuiChip-icon": {
+                          color: "#f59e0b",
+                        },
+                      }}
+                    />
+                    </Stack>
                   </Box>
 
                   <Box
@@ -212,15 +232,23 @@ export const RatingPage: React.FC = () => {
                       py: 0.5,
                     }}
                   >
-                    <Chip
-                      icon={<Star sx={{ fontSize: 16 }} />}
-                      label={points}
-                      sx={{
-                        fontWeight: 600,
-                        bgcolor: "transparent",
-                        color: "#f5a623",
-                      }}
-                    />
+                  <Chip
+                    icon={<Star sx={{ fontSize: 18 }} />}
+                    label={points}
+                    sx={{
+                      fontWeight: 700,
+                      bgcolor: "transparent",
+                      color: "#c77700",
+
+                      "& .MuiChip-icon": {
+                        color: "#e59f00",
+                      },
+
+                      "& .MuiChip-label": {
+                        fontSize: "1rem",
+                      },
+                    }}
+                  />
                   </Box>
                 </Stack>
 

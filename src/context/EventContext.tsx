@@ -293,24 +293,6 @@ console.log(filterParams)
         }
     };
 
-    // Обновление события
-    // const updateEvent = async (id: number, eventData: VolunteerEventDTO): Promise<boolean> => {
-    //     setIsLoading(true);
-    //     setError(null);
-        
-    //     try {
-    //         await apiClient.updateEvent(id, eventData);
-    //         // Обновляем список событий
-    //         await fetchEvents(filterParams);
-    //         return true;
-    //     } catch (error) {
-    //         console.error(`Ошибка при обновлении события с ID ${id}:`, error);
-    //         setError("Не удалось обновить событие");
-    //         return false;
-    //     } finally {
-    //         setIsLoading(false);
-    //     }
-    // };
     const updateEventByModerator = async (id: number, eventData: VolunteerEventDTO): Promise<boolean> => {
         setIsLoading(true);
         setError(null);
