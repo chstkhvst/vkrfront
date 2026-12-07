@@ -42,6 +42,9 @@ export const EventDetailsPage: React.FC = () => {
   const [editPointsMode, setEditPointsMode] = useState(false);
   const [points, setPoints] = useState<number>(10);
   const [newCommentText, setNewCommentText] = useState("");
+  const [commentReportData, setCommentReportData] = useState<{ userId: string, userName: string } | null>(null);
+  const [commentToDelete, setCommentToDelete] = useState<number | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const { fetchEventById, updateEventByModerator } = context!;
   const { createAttendance, getParticipantsCount } = attContext!;
@@ -788,6 +791,49 @@ const handleRegister = async (eventId: number) => {
           </Button>
         </DialogActions>
       </Dialog>
+      {/* Модалка подтверждения удаления комментария */}
+      <Dialog 
+        open={!!commentToDelete} 
+        onClose={() => !deleteLoading && setCommentToDelete(null)}
+        PaperProps={{ sx: { borderRadius: 3, p: 1 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 600 }}>Удаление комментария</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Вы уверены, что хотите удалить этот комментарий? Это действие нельзя отменить.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button 
+            onClick={() => setCommentToDelete(null)}
+            disabled={deleteLoading}
+            sx={{ textTransform: 'none', color: 'text.secondary' }}
+          >
+            Отмена
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            disabled={deleteLoading}
+            onClick={async () => {
+              if (!commentToDelete || !event?.id) return;
+              setDeleteLoading(true);
+              try {
+                await deleteComment(event.id, commentToDelete);
+                showNotification('Комментарий удалён', 'success');
+                setCommentToDelete(null);
+              } catch (e) {
+                showNotification('Не удалось удалить комментарий', 'error');
+              } finally {
+                setDeleteLoading(false);
+              }
+            }}
+            sx={{ textTransform: 'none' }}
+          >
+            {deleteLoading ? 'Удаление...' : 'Удалить'}
+          </Button>
+        </DialogActions>
+      </Dialog>
       {/* Модальное окно жалобы */}
       <ReportUserModal
         open={reportModalOpen}
@@ -805,6 +851,21 @@ const handleRegister = async (eventId: number) => {
         onReportSuccess={() => {
           setReportModalOpen(false);
           showNotification('Жалоба отправлена, спасибо за обратную связь', 'info');
+        }}
+      />
+      {/* Модалка жалобы на комментарий */}
+      <ReportUserModal
+        open={!!commentReportData} // Открыта, если есть данные
+        onClose={() => setCommentReportData(null)} // Закрываем, сбрасывая данные
+        reportedUserId={commentReportData?.userId || ''}
+        reportedUserName={commentReportData?.userName || ''}
+        contextInfo={{
+          name: "", 
+          id: event.id
+        }}
+        onReportSuccess={() => {
+          setCommentReportData(null);
+          showNotification('Жалоба на комментарий отправлена, спасибо!', 'info');
         }}
       />
       {/* комменты */}
@@ -874,21 +935,32 @@ const handleRegister = async (eventId: number) => {
                 <Typography variant="subtitle2" sx={{ fontWeight: 600, color: '#949cff' }}>
                   {comment.user?.userName || "Пользователь"}
                 </Typography>
+                {/* Кнопка жалобы*/}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                   <Typography variant="caption" color="text.secondary">
                     {comment.createdAt ? new Date(comment.createdAt).toLocaleString('ru-RU') : ''}
                   </Typography>
-                  
+                  {user?.user?.id && comment.userId && user.user.id !== comment.userId && user?.role !== "moderator" && (
+                    <IconButton 
+                      size="small" 
+                      color="warning" 
+                      onClick={() => {
+                        setCommentReportData({
+                          userId: comment.userId!,
+                          userName: comment.user?.userName || "Пользователь"
+                        });
+                      }}
+                    >
+                      <Flag fontSize="small" />
+                    </IconButton>
+                  )}
+
                   {/* Кнопка удаления*/}
                   {(user?.user?.id === comment.userId || user?.role === "moderator") && (
                     <IconButton 
                       size="small" 
                       color="error"
-                      onClick={async () => {
-                        if(window.confirm("Удалить комментарий?")) {
-                           await deleteComment(event.id, comment.id!);
-                        }
-                      }}
+                      onClick={() => setCommentToDelete(comment.id!)}
                     >
                       <Delete fontSize="small" />
                     </IconButton>
