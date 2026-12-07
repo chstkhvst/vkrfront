@@ -1,16 +1,18 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
   Container,Typography,Box,CircularProgress,Alert,Card,CardContent,Chip,Button,Dialog,DialogTitle,DialogContent,DialogActions,
-  Divider, LinearProgress, Paper,TextField
+  Divider, LinearProgress, Paper,TextField, IconButton
 } from "@mui/material";
 import { 
   LocationOn, CalendarToday, LocationCity, Star, People,Category,CheckCircle, Cancel, HowToReg, Map, Flag,
   PendingOutlined as PendingIcon, CheckCircleOutline as ApprovedIcon,CancelOutlined as DeclinedIcon,EventBusy as CancelledIcon,EventAvailable as EndedIcon,
 } from '@mui/icons-material';
+import { ChatBubbleOutline, Delete } from '@mui/icons-material';
 import { useParams } from "react-router-dom";
 import { VolunteerEventContext } from "../context/EventContext";
 import { AttendanceContext } from "../context/AttendanceContext";
 import { NotificationForUserContext } from "../context/NotificationForUserContext";
+import { CommentContext } from "../context/CommentContext";
 import { useNotification } from '../components/Notification';
 import { useAuth } from "../context/AuthContext";
 import { CreateNotificationDTO, EventAttendanceDTO, VolunteerEventDTO } from "../client/apiClient";
@@ -26,6 +28,7 @@ export const EventDetailsPage: React.FC = () => {
   const context = useContext(VolunteerEventContext);
   const attContext = useContext(AttendanceContext);
   const notificationContext = useContext(NotificationForUserContext);
+  const commentContext = useContext(CommentContext);
   const { user } = useAuth();
   const { showNotification } = useNotification();
 
@@ -38,9 +41,11 @@ export const EventDetailsPage: React.FC = () => {
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [editPointsMode, setEditPointsMode] = useState(false);
   const [points, setPoints] = useState<number>(10);
+  const [newCommentText, setNewCommentText] = useState("");
 
   const { fetchEventById, updateEventByModerator } = context!;
   const { createAttendance, getParticipantsCount } = attContext!;
+  const { comments, fetchComments, addComment, deleteComment, clearComments } = commentContext!;
 
   useEffect(() => {
       const load = async () => {
@@ -55,8 +60,12 @@ export const EventDetailsPage: React.FC = () => {
           const count = await getParticipantsCount(data.id);
           setParticipantsCount(count);
       }
+      await fetchComments(Number(id)); 
       };
       load();
+            return () => {
+          clearComments();
+      };
   }, [id]);
 
   useEffect(() => {
@@ -199,6 +208,18 @@ const handleRegister = async (eventId: number) => {
       } else {
           showNotification('Ошибка при регистрации на мероприятие', 'error');
       }
+  };
+    const handleAddComment = async () => {
+    if (!newCommentText.trim() || !event?.id) return;
+    
+    try {
+        await addComment(event.id, newCommentText);
+        setNewCommentText(""); // Очищаем поле
+        showNotification("Комментарий добавлен", "success");
+    } catch (err: any) {
+        // Если бэкенд вернул ошибку (например, ИИ заблокировал)
+        showNotification(err.message, "error");
+    }
   };
 
   const handleModeration = async (statusId: number) => {
@@ -786,6 +807,107 @@ const handleRegister = async (eventId: number) => {
           showNotification('Жалоба отправлена, спасибо за обратную связь', 'info');
         }}
       />
+      {/* комменты */}
+      <Paper 
+        elevation={0}
+        sx={{ 
+          mt: 4, 
+          p: 4, 
+          borderRadius: 3,
+          border: '1px solid rgba(148, 156, 255, 0.2)'
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
+          <ChatBubbleOutline sx={{ color: '#949cff' }} />
+          <Typography variant="h5" sx={{ fontWeight: 600, color: '#1c022c' }}>
+            Комментарии ({comments.length})
+          </Typography>
+        </Box>
+
+        {/* Форма добавления*/}
+        {user && (
+          <Box sx={{ display: 'flex', gap: 2, mb: 4, alignItems: 'flex-start' }}>
+            <TextField
+              fullWidth
+              multiline
+              rows={2}
+              placeholder="Оставьте свой комментарий..."
+              value={newCommentText}
+              onChange={(e) => setNewCommentText(e.target.value)}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                }
+              }}
+            />
+            <Button 
+              variant="contained" 
+              onClick={handleAddComment}
+              disabled={!newCommentText.trim()}
+              sx={{
+                bgcolor: '#949cff',
+                '&:hover': { bgcolor: '#7c84f4' },
+                textTransform: 'none',
+                py: 1.5,
+                px: 3,
+                borderRadius: 2
+              }}
+            >
+              Отправить
+            </Button>
+          </Box>
+        )}
+
+        {/* Список комментариев */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {comments.map((comment) => (
+            <Box 
+              key={comment.id} 
+              sx={{ 
+                p: 2, 
+                bgcolor: 'rgba(148, 156, 255, 0.05)', 
+                borderRadius: 2,
+                border: '1px solid rgba(148, 156, 255, 0.1)'
+              }}
+            >
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600, color: '#949cff' }}>
+                  {comment.user?.userName || "Пользователь"}
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Typography variant="caption" color="text.secondary">
+                    {comment.createdAt ? new Date(comment.createdAt).toLocaleString('ru-RU') : ''}
+                  </Typography>
+                  
+                  {/* Кнопка удаления*/}
+                  {(user?.user?.id === comment.userId || user?.role === "moderator") && (
+                    <IconButton 
+                      size="small" 
+                      color="error"
+                      onClick={async () => {
+                        if(window.confirm("Удалить комментарий?")) {
+                           await deleteComment(event.id, comment.id!);
+                        }
+                      }}
+                    >
+                      <Delete fontSize="small" />
+                    </IconButton>
+                  )}
+                </Box>
+              </Box>
+              <Typography variant="body1" sx={{ color: 'text.secondary', whiteSpace: 'pre-wrap' }}>
+                {comment.text}
+              </Typography>
+            </Box>
+          ))}
+
+          {comments.length === 0 && (
+            <Typography color="text.secondary" align="center" sx={{ py: 3 }}>
+              Пока нет комментариев. Будьте первым!
+            </Typography>
+          )}
+        </Box>
+      </Paper>
     </Container>
   );
 };

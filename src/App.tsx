@@ -11,6 +11,7 @@ import { AttendanceProvider } from './context/AttendanceContext';
 import { ReportProvider } from './context/ReportContext';
 import { BanProvider } from './context/BanContext';
 import { NotificationForUserProvider } from './context/NotificationForUserContext';
+import { CommentProvider } from './context/CommentContext';
 
 import { EventsListPage } from './pages/EventsListPage';
 import { CommunityEventsPage } from './pages/CommunityEventsPage';
@@ -104,7 +105,9 @@ function App() {
                               <ProtectedRoute >
                                   <AttendanceProvider>
                                     <ReportProvider>
-                                      <EventDetailsPage/>
+                                      <CommentProvider>
+                                        <EventDetailsPage/>
+                                      </CommentProvider>
                                     </ReportProvider>
                                   </AttendanceProvider>
                               </ProtectedRoute>

@@ -280,14 +280,21 @@ console.log(filterParams)
             //await fetchEvents(filterParams);
             return createdEvent;
         } catch (error: any) {
-            console.error("Ошибка при создании события:", error);
-            console.error("message:", error?.message);
-            console.error("status:", error?.status);
-            console.error("response:", error?.response);
-            console.error("headers:", error?.headers);
-            setError("Не удалось создать событие");
-            throw error;
-            return null;
+            let errorText = "Не удалось создать событие";
+            
+            if (error?.response) {
+                try {
+                    const parsed = JSON.parse(error.response);
+                    errorText = parsed.message || error.response;
+                } catch {
+                    errorText = error.response;
+                }
+            } else if (error?.message) {
+                errorText = error.message;
+            }
+
+            setError(errorText);
+            throw new Error(errorText);
         } finally {
             setIsLoading(false);
         }

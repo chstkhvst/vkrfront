@@ -2527,6 +2527,137 @@ export class Client {
     /**
      * @return OK
      */
+    commentsAll(eventId: number): Promise<EventCommentDTO[]> {
+        let url_ = this.baseUrl + "/api/events/{eventId}/comments";
+        if (eventId === undefined || eventId === null)
+            throw new globalThis.Error("The parameter 'eventId' must be defined.");
+        url_ = url_.replace("{eventId}", encodeURIComponent("" + eventId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCommentsAll(_response);
+        });
+    }
+
+    protected processCommentsAll(response: Response): Promise<EventCommentDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(EventCommentDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<EventCommentDTO[]>(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    commentsPOST(eventId: number, body?: CreateEventCommentDTO | undefined): Promise<EventCommentDTO> {
+        let url_ = this.baseUrl + "/api/events/{eventId}/comments";
+        if (eventId === undefined || eventId === null)
+            throw new globalThis.Error("The parameter 'eventId' must be defined.");
+        url_ = url_.replace("{eventId}", encodeURIComponent("" + eventId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCommentsPOST(_response);
+        });
+    }
+
+    protected processCommentsPOST(response: Response): Promise<EventCommentDTO> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = EventCommentDTO.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<EventCommentDTO>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    commentsDELETE(eventId: number, commentId: number): Promise<void> {
+        let url_ = this.baseUrl + "/api/events/{eventId}/comments/{commentId}";
+        if (eventId === undefined || eventId === null)
+            throw new globalThis.Error("The parameter 'eventId' must be defined.");
+        url_ = url_.replace("{eventId}", encodeURIComponent("" + eventId));
+        if (commentId === undefined || commentId === null)
+            throw new globalThis.Error("The parameter 'commentId' must be defined.");
+        url_ = url_.replace("{commentId}", encodeURIComponent("" + commentId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCommentsDELETE(_response);
+        });
+    }
+
+    protected processCommentsDELETE(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     getByRecipientId(recipientId: string): Promise<NotificationDTO[]> {
         let url_ = this.baseUrl + "/api/Notification/GetByRecipientId/{recipientId}";
         if (recipientId === undefined || recipientId === null)
@@ -3714,6 +3845,42 @@ export interface ICreateEventAttendanceDTO {
     attendanceStatusId?: number;
 }
 
+export class CreateEventCommentDTO implements ICreateEventCommentDTO {
+    text!: string;
+
+    constructor(data?: ICreateEventCommentDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.text = _data["text"];
+        }
+    }
+
+    static fromJS(data: any): CreateEventCommentDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateEventCommentDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["text"] = this.text;
+        return data;
+    }
+}
+
+export interface ICreateEventCommentDTO {
+    text: string;
+}
+
 export class CreateNotificationDTO implements ICreateNotificationDTO {
     recipientId?: string | undefined;
     message?: string | undefined;
@@ -3952,6 +4119,62 @@ export class EventCategoryDTO implements IEventCategoryDTO {
 export interface IEventCategoryDTO {
     id?: number;
     name?: string | undefined;
+}
+
+export class EventCommentDTO implements IEventCommentDTO {
+    id?: number;
+    text?: string | undefined;
+    createdAt?: Date;
+    eventId?: number;
+    userId?: string | undefined;
+    user?: UserDTO;
+
+    constructor(data?: IEventCommentDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.text = _data["text"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.eventId = _data["eventId"];
+            this.userId = _data["userId"];
+            this.user = _data["user"] ? UserDTO.fromJS(_data["user"]) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): EventCommentDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new EventCommentDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["text"] = this.text;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["eventId"] = this.eventId;
+        data["userId"] = this.userId;
+        data["user"] = this.user ? this.user.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface IEventCommentDTO {
+    id?: number;
+    text?: string | undefined;
+    createdAt?: Date;
+    eventId?: number;
+    userId?: string | undefined;
+    user?: UserDTO;
 }
 
 export class EventStatus implements IEventStatus {
