@@ -2619,6 +2619,53 @@ export class Client {
     /**
      * @return OK
      */
+    user(userId: string): Promise<EventCommentDTO[]> {
+        let url_ = this.baseUrl + "/api/comments/user/{userId}";
+        if (userId === undefined || userId === null)
+            throw new globalThis.Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUser(_response);
+        });
+    }
+
+    protected processUser(response: Response): Promise<EventCommentDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(EventCommentDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<EventCommentDTO[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     commentsDELETE(eventId: number, commentId: number): Promise<void> {
         let url_ = this.baseUrl + "/api/events/{eventId}/comments/{commentId}";
         if (eventId === undefined || eventId === null)
@@ -4127,6 +4174,7 @@ export class EventCommentDTO implements IEventCommentDTO {
     createdAt?: Date;
     eventId?: number;
     userId?: string | undefined;
+    eventName?: string | undefined;
     user?: UserDTO;
 
     constructor(data?: IEventCommentDTO) {
@@ -4145,6 +4193,7 @@ export class EventCommentDTO implements IEventCommentDTO {
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
             this.eventId = _data["eventId"];
             this.userId = _data["userId"];
+            this.eventName = _data["eventName"];
             this.user = _data["user"] ? UserDTO.fromJS(_data["user"]) : undefined as any;
         }
     }
@@ -4163,6 +4212,7 @@ export class EventCommentDTO implements IEventCommentDTO {
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
         data["eventId"] = this.eventId;
         data["userId"] = this.userId;
+        data["eventName"] = this.eventName;
         data["user"] = this.user ? this.user.toJSON() : undefined as any;
         return data;
     }
@@ -4174,6 +4224,7 @@ export interface IEventCommentDTO {
     createdAt?: Date;
     eventId?: number;
     userId?: string | undefined;
+    eventName?: string | undefined;
     user?: UserDTO;
 }
 
@@ -5076,6 +5127,7 @@ export class UserForModerDTO implements IUserForModerDTO {
     organizerProfile?: OrganizerProfileDTO;
     bans?: BanDTO[] | undefined;
     userReports?: UserReportDTO[] | undefined;
+    comments?: EventCommentDTO[] | undefined;
 
     constructor(data?: IUserForModerDTO) {
         if (data) {
@@ -5105,6 +5157,11 @@ export class UserForModerDTO implements IUserForModerDTO {
                 this.userReports = [] as any;
                 for (let item of _data["userReports"])
                     this.userReports!.push(UserReportDTO.fromJS(item));
+            }
+            if (Array.isArray(_data["comments"])) {
+                this.comments = [] as any;
+                for (let item of _data["comments"])
+                    this.comments!.push(EventCommentDTO.fromJS(item));
             }
         }
     }
@@ -5136,6 +5193,11 @@ export class UserForModerDTO implements IUserForModerDTO {
             for (let item of this.userReports)
                 data["userReports"].push(item ? item.toJSON() : undefined as any);
         }
+        if (Array.isArray(this.comments)) {
+            data["comments"] = [];
+            for (let item of this.comments)
+                data["comments"].push(item ? item.toJSON() : undefined as any);
+        }
         return data;
     }
 }
@@ -5151,6 +5213,7 @@ export interface IUserForModerDTO {
     organizerProfile?: OrganizerProfileDTO;
     bans?: BanDTO[] | undefined;
     userReports?: UserReportDTO[] | undefined;
+    comments?: EventCommentDTO[] | undefined;
 }
 
 export class UserReportDTO implements IUserReportDTO {

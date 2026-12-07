@@ -3,7 +3,7 @@ import {
   Client, 
   LoginModel, 
   RegisterModel, 
-  AuthResponse, 
+  AuthResponse,  
   UserDTO, FileParameter, UserForModerDTO, UserDTOPaginatedResponse } from "../client/apiClient"
 const TOKEN_KEY = "jwtToken";
 

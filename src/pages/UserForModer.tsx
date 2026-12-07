@@ -41,6 +41,8 @@ export const UserForModer: React.FC = () => {
   const [eventsLoading, setEventsLoading] = useState(false);
   const [showEvents, setShowEvents] = useState(false);
 
+  const [showComments, setShowComments] = useState(false);
+
   useEffect(() => {
     if (!id) return;
 
@@ -383,13 +385,21 @@ export const UserForModer: React.FC = () => {
               </CardContent>
             </Card>
           </Grid>
-          <Button
-            variant="text"
-            sx={{ ml: "auto" }}
-            onClick={loadEvents}
-          >
-            Показать мероприятия
-          </Button>
+          <Stack direction="row" spacing={2} sx={{ ml: "auto" }}>
+            <Button
+              variant="text"
+              onClick={() => setShowComments(!showComments)}
+            >
+              {showComments ? "Скрыть комментарии" : "Показать комментарии"}
+            </Button>
+            
+            <Button
+              variant="text"
+              onClick={loadEvents}
+            >
+              Показать мероприятия
+            </Button>
+          </Stack>
           {showEvents && (
             <Grid size={{ xs: 12 }}>
               <Card elevation={0} sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}>
@@ -442,6 +452,67 @@ export const UserForModer: React.FC = () => {
                       )}
                     </Stack>
                   )}
+                </CardContent>
+              </Card>
+            </Grid>
+          )}
+          {showComments && (
+            <Grid size={{ xs: 12 }}>
+              <Card elevation={0} sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}>
+                <CardContent>
+                  <Typography fontWeight={600} mb={2}>
+                    Комментарии пользователя
+                  </Typography>
+
+                  <Stack spacing={2}>
+                    {[...(user.comments || [])]
+                      .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                      .map((comment: any) => (
+                      <Paper
+                        key={comment.id}
+                        variant="outlined"
+                        sx={{ 
+                          p: 2, 
+                          borderRadius: 2,
+                          opacity: 1 
+                        }}
+                      >
+                        <Stack spacing={1}>
+                          <Typography variant="body1" sx={{ color: 'text.primary' }}>
+                            {comment.text}
+                          </Typography>
+                          
+                          <Box display="flex" alignItems="center" gap={1}>
+                            <Typography variant="caption" color="text.secondary">
+                              К мероприятию:
+                            </Typography>
+                            <Typography 
+                              variant="caption" 
+                              onClick={() => navigate(`/events/${comment.eventId}`)}
+                              sx={{ 
+                                color: 'primary.main', 
+                                cursor: 'pointer',
+                                fontWeight: 600,
+                                '&:hover': { textDecoration: 'underline' }
+                              }}
+                            >
+                              {comment.eventName || "Без названия"}
+                            </Typography>
+                            
+                            <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>
+                              {new Date(comment.createdAt).toLocaleString('ru-RU')}
+                            </Typography>
+                          </Box>
+                        </Stack>
+                      </Paper>
+                    ))}
+
+                    {(!user.comments || user.comments.length === 0) && (
+                      <Typography color="text.secondary">
+                        Пользователь еще не оставлял комментариев.
+                      </Typography>
+                    )}
+                  </Stack>
                 </CardContent>
               </Card>
             </Grid>
