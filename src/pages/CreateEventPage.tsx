@@ -35,21 +35,29 @@ export const CreateEventPage: React.FC = () => {
     const handleSubmit = async ({ eventData, image }: { eventData: any; image: File | undefined; coords: any }) => {
         setSubmitting(true);
         
-        const result = await createEvent({
-            ...eventData,
-            image: image
-        });
+        try {
+            const result = await createEvent({
+                ...eventData,
+                image: image
+            });
 
-        if (result) {
-            console.log(result);
-            setSuccess(true);
-            showNotification('Ваша заявка отправлена на модерацию. Подробности в разделе "Мои мероприятия"', 'info');
+            if (result) {
+                console.log(result);
+                setSuccess(true);
+                showNotification('Ваша заявка отправлена на модерацию. Подробности в разделе "Мои мероприятия"', 'info');
+                return true;
+            }
+            return false;
+        } catch (err: any) {
+            console.error("ERROR CREATE:", err);
+            //в поле response текст ответа от бэкенда
+            const errorText = err?.response || err?.message || "Не удалось создать событие";
+            showNotification(errorText, 'error');
+            
+            return false;
+        } finally {
             setSubmitting(false);
-            return true;
         }
-        
-        setSubmitting(false);
-        return false;
     };
 
     if (success) {

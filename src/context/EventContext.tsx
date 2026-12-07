@@ -281,12 +281,12 @@ console.log(filterParams)
             return createdEvent;
         } catch (error: any) {
             console.error("Ошибка при создании события:", error);
-
-        console.error("message:", error?.message);
-        console.error("status:", error?.status);
-        console.error("response:", error?.response);
-        console.error("headers:", error?.headers);
+            console.error("message:", error?.message);
+            console.error("status:", error?.status);
+            console.error("response:", error?.response);
+            console.error("headers:", error?.headers);
             setError("Не удалось создать событие");
+            throw error;
             return null;
         } finally {
             setIsLoading(false);
