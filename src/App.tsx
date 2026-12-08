@@ -12,6 +12,7 @@ import { ReportProvider } from './context/ReportContext';
 import { BanProvider } from './context/BanContext';
 import { NotificationForUserProvider } from './context/NotificationForUserContext';
 import { CommentProvider } from './context/CommentContext';
+import { SupportTicketProvider } from './context/SupportTicketContext';
 
 import { EventsListPage } from './pages/EventsListPage';
 import { CommunityEventsPage } from './pages/CommunityEventsPage';
@@ -22,7 +23,7 @@ import {ProfilePage} from './pages/ProfilePage';
 import {UsersListPage} from './pages/UsersListPage';
 import {BanHistoryPage} from './pages/BanHistoryPage';
 import { UserForModer } from './pages/UserForModer';
-
+import { SupportTicketsPage } from './pages/SupportTicketsPage';
 
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -73,8 +74,9 @@ function App() {
         <BrowserRouter>
         <ScrollToTop/>
           <AuthProvider>
-            <NotificationForUserProvider>
-              <Layout>
+            <SupportTicketProvider>
+              <NotificationForUserProvider>
+                <Layout>
                 <Routes>
 
                   <Route path="/login" element={<LoginPage />} />
@@ -182,6 +184,16 @@ function App() {
                     }
                   />
                   <Route
+                    path="/support"
+                    element={
+                      <ProtectedRoute allowedRoles={['moderator']}>
+                        <SupportTicketProvider>
+                          <SupportTicketsPage/>
+                        </SupportTicketProvider>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
                     path="/bans"
                     element={
                       <ProtectedRoute allowedRoles={['moderator']}>
@@ -258,6 +270,7 @@ function App() {
                 </Routes>
               </Layout>
             </NotificationForUserProvider>
+           </SupportTicketProvider>
           </AuthProvider>
         </BrowserRouter>
       </NotificationProvider>

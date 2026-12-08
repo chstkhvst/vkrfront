@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   AppBar,
   Toolbar,
@@ -13,6 +13,7 @@ import {
   Stack,
   alpha,
   useTheme,
+  Dialog, DialogTitle, DialogContent, DialogActions, TextField
 } from '@mui/material';
 import { 
   Event, 
@@ -25,17 +26,26 @@ import {
   Group,
   History,
   ListAlt,
-  Dashboard
+  Dashboard, SupportAgent
 } from '@mui/icons-material';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import NotificationBell from '../NotificationBell';
+import { SupportTicketContext } from '../../context/SupportTicketContext';
+import { useNotification } from '../Notification';
+import { CreateSupportTicketDTO } from '../../client/apiClient';
 
 export const Header = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const { user, currentUser, logout } = useAuth();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
+  const ticketContext = useContext(SupportTicketContext);
+  const { showNotification } = useNotification();
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportText, setSupportText] = useState("");
+  const [supportSubmitting, setSupportSubmitting] = useState(false);
   
   // Состояния для выпадающих меню
   const [catalogAnchorEl, setCatalogAnchorEl] = useState<null | HTMLElement>(null);
@@ -58,6 +68,23 @@ export const Header = () => {
     //console.log(currentUser!.id!)
     setAnchorEl(null);
     navigate('/profile');
+  };
+  const handleSendSupport = async () => {
+    if (!supportText.trim()) {
+      showNotification("Опишите проблему", "warning");
+      return;
+    }
+    setSupportSubmitting(true);
+    try {
+      await ticketContext?.createTicket(new CreateSupportTicketDTO({ message: supportText.trim() }));
+      showNotification("Обращение отправлено модераторам", "success");
+      setSupportOpen(false);
+      setSupportText("");
+    } catch (err: any) {
+      showNotification(err.message, "error");
+    } finally {
+      setSupportSubmitting(false);
+    }
   };
 
   const handleRegister = () => navigate('/register');
@@ -368,6 +395,18 @@ export const Header = () => {
           {isAuthenticated ? (
             <>
             <Stack direction="row" spacing={1.5} alignItems="center">
+              {/* КНОПКА ПОДДЕРЖКИ */}
+              <Button
+                color="secondary"
+                startIcon={<SupportAgent />}
+                onClick={() => setSupportOpen(true)}
+                sx={{ 
+                  fontWeight: 500, 
+                  display: { xs: 'none', md: 'flex' } 
+                }}
+              >
+                Поддержка
+              </Button>
               <NotificationBell userId={user!.user!.id!} />
               <Box
                 onClick={(e) => setAnchorEl(e.currentTarget) }
@@ -497,6 +536,52 @@ export const Header = () => {
           )}
         </Toolbar>
       </Container>
+      {/* МОДАЛКА ПОДДЕРЖКИ */}
+      <Dialog 
+        open={supportOpen} 
+        onClose={() => !supportSubmitting && setSupportOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '16px', p: 1 } }}
+      >
+        <DialogTitle sx={{ fontWeight: 600 }}>Написать в поддержку</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Опишите проблему или задайте вопрос. Модераторы ответят вам в ближайшее время.
+          </Typography>
+          <TextField
+            fullWidth
+            multiline
+            rows={4}
+            placeholder="Суть вопроса..."
+            value={supportText}
+            onChange={(e) => setSupportText(e.target.value)}
+            disabled={supportSubmitting}
+            sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button 
+            onClick={() => setSupportOpen(false)} 
+            disabled={supportSubmitting}
+            sx={{ textTransform: 'none', color: 'text.secondary' }}
+          >
+            Отмена
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSendSupport}
+            disabled={supportSubmitting || !supportText.trim()}
+            sx={{ 
+              textTransform: 'none', 
+              bgcolor: '#949cff', 
+              '&:hover': { bgcolor: '#7c84f4' } 
+            }}
+          >
+            {supportSubmitting ? "Отправка..." : "Отправить"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </AppBar>
   );
 };

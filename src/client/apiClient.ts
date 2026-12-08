@@ -3458,6 +3458,267 @@ export class Client {
         }
         return Promise.resolve<void>(null as any);
     }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    ticketsPOST(body?: CreateSupportTicketDTO | undefined): Promise<SupportTicketDTO> {
+        let url_ = this.baseUrl + "/api/support/tickets";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processTicketsPOST(_response);
+        });
+    }
+
+    protected processTicketsPOST(response: Response): Promise<SupportTicketDTO> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SupportTicketDTO.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SupportTicketDTO>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    ticketsAll(): Promise<SupportTicketDTO[]> {
+        let url_ = this.baseUrl + "/api/support/tickets";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processTicketsAll(_response);
+        });
+    }
+
+    protected processTicketsAll(response: Response): Promise<SupportTicketDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(SupportTicketDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SupportTicketDTO[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    ticketsGET(id: number): Promise<SupportTicketDTO> {
+        let url_ = this.baseUrl + "/api/support/tickets/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processTicketsGET(_response);
+        });
+    }
+
+    protected processTicketsGET(response: Response): Promise<SupportTicketDTO> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SupportTicketDTO.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SupportTicketDTO>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    user2(userId: string): Promise<SupportTicketDTO[]> {
+        let url_ = this.baseUrl + "/api/support/tickets/user/{userId}";
+        if (userId === undefined || userId === null)
+            throw new globalThis.Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUser2(_response);
+        });
+    }
+
+    protected processUser2(response: Response): Promise<SupportTicketDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(SupportTicketDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SupportTicketDTO[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    moderator(userId: string): Promise<SupportTicketDTO[]> {
+        let url_ = this.baseUrl + "/api/support/tickets/moderator/{userId}";
+        if (userId === undefined || userId === null)
+            throw new globalThis.Error("The parameter 'userId' must be defined.");
+        url_ = url_.replace("{userId}", encodeURIComponent("" + userId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processModerator(_response);
+        });
+    }
+
+    protected processModerator(response: Response): Promise<SupportTicketDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(SupportTicketDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SupportTicketDTO[]>(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    resolve(id: number, body?: ResolveTicketDTO | undefined): Promise<void> {
+        let url_ = this.baseUrl + "/api/support/tickets/{id}/resolve";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processResolve(_response);
+        });
+    }
+
+    protected processResolve(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
 }
 
 export class Address implements IAddress {
@@ -4018,6 +4279,42 @@ export interface ICreateReportDTO {
     senderUserId?: string | undefined;
     reportedUserId?: string | undefined;
     reportReason?: string | undefined;
+}
+
+export class CreateSupportTicketDTO implements ICreateSupportTicketDTO {
+    message!: string;
+
+    constructor(data?: ICreateSupportTicketDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.message = _data["message"];
+        }
+    }
+
+    static fromJS(data: any): CreateSupportTicketDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateSupportTicketDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["message"] = this.message;
+        return data;
+    }
+}
+
+export interface ICreateSupportTicketDTO {
+    message: string;
 }
 
 export class EventAttendanceDTO implements IEventAttendanceDTO {
@@ -4810,6 +5107,110 @@ export class ReportStatusDTO implements IReportStatusDTO {
 export interface IReportStatusDTO {
     id?: number;
     name?: string | undefined;
+}
+
+export class ResolveTicketDTO implements IResolveTicketDTO {
+    moderatorResponse!: string;
+
+    constructor(data?: IResolveTicketDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.moderatorResponse = _data["moderatorResponse"];
+        }
+    }
+
+    static fromJS(data: any): ResolveTicketDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResolveTicketDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["moderatorResponse"] = this.moderatorResponse;
+        return data;
+    }
+}
+
+export interface IResolveTicketDTO {
+    moderatorResponse: string;
+}
+
+export class SupportTicketDTO implements ISupportTicketDTO {
+    id?: number;
+    message?: string | undefined;
+    createdAt?: Date;
+    isResolved?: boolean;
+    moderatorResponse?: string | undefined;
+    resolvedAt?: Date | undefined;
+    senderId?: string | undefined;
+    sender?: UserDTO;
+    resolvedByUser?: UserDTO;
+
+    constructor(data?: ISupportTicketDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.message = _data["message"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.isResolved = _data["isResolved"];
+            this.moderatorResponse = _data["moderatorResponse"];
+            this.resolvedAt = _data["resolvedAt"] ? new Date(_data["resolvedAt"].toString()) : undefined as any;
+            this.senderId = _data["senderId"];
+            this.sender = _data["sender"] ? UserDTO.fromJS(_data["sender"]) : undefined as any;
+            this.resolvedByUser = _data["resolvedByUser"] ? UserDTO.fromJS(_data["resolvedByUser"]) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): SupportTicketDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new SupportTicketDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["message"] = this.message;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["isResolved"] = this.isResolved;
+        data["moderatorResponse"] = this.moderatorResponse;
+        data["resolvedAt"] = this.resolvedAt ? this.resolvedAt.toISOString() : undefined as any;
+        data["senderId"] = this.senderId;
+        data["sender"] = this.sender ? this.sender.toJSON() : undefined as any;
+        data["resolvedByUser"] = this.resolvedByUser ? this.resolvedByUser.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface ISupportTicketDTO {
+    id?: number;
+    message?: string | undefined;
+    createdAt?: Date;
+    isResolved?: boolean;
+    moderatorResponse?: string | undefined;
+    resolvedAt?: Date | undefined;
+    senderId?: string | undefined;
+    sender?: UserDTO;
+    resolvedByUser?: UserDTO;
 }
 
 export class UpdateEventDTO implements IUpdateEventDTO {
