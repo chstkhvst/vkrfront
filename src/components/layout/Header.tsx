@@ -396,6 +396,7 @@ export const Header = () => {
             <>
             <Stack direction="row" spacing={1.5} alignItems="center">
               {/* КНОПКА ПОДДЕРЖКИ */}
+              {!isModer && (
               <Button
                 color="secondary"
                 startIcon={<SupportAgent />}
@@ -406,7 +407,7 @@ export const Header = () => {
                 }}
               >
                 Поддержка
-              </Button>
+              </Button>)}
               <NotificationBell userId={user!.user!.id!} />
               <Box
                 onClick={(e) => setAnchorEl(e.currentTarget) }

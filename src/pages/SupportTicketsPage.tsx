@@ -33,13 +33,15 @@ export const SupportTicketsPage: React.FC = () => {
   const [selectedTicket, setSelectedTicket] = useState<SupportTicketDTO | null>(null);
   const [moderatorResponse, setModeratorResponse] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showOnlyActive, setShowOnlyActive] = useState(true);
 
   const { tickets, isLoading, fetchTickets, resolveTicket } = context!;
 
-  // Загрузка тикетов при монтировании
+  // загрузка тикетов при монтировании и при изменении фильтров
   useEffect(() => {
-    fetchTickets();
-  }, []);
+    fetchTickets(showOnlyActive, searchQuery);
+  }, [showOnlyActive]);
 
   // Открытие модалки
   const handleOpenResolveModal = (ticket: SupportTicketDTO) => {
@@ -99,9 +101,48 @@ export const SupportTicketsPage: React.FC = () => {
               Обращения в поддержку
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Всего активных обращений: {tickets.length}
+              Всего обращений: {tickets.length}
             </Typography>
           </Box>
+        </Box>
+        {/* ПАНЕЛЬ ФИЛЬТРОВ */}
+        <Box display="flex" gap={2} alignItems="center">
+          <TextField
+            fullWidth
+            size="small"
+            placeholder="Поиск по нику"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                fetchTickets(showOnlyActive, searchQuery);
+              }
+            }}
+            sx={{ 
+              '& .MuiOutlinedInput-root': { 
+                borderRadius: 2,
+                bgcolor: 'white',
+              } 
+            }}
+          />
+          
+          <Button
+            variant={showOnlyActive ? "contained" : "outlined"}
+            onClick={() => setShowOnlyActive(!showOnlyActive)}
+            sx={{
+              textTransform: 'none',
+              whiteSpace: 'nowrap',
+              bgcolor: showOnlyActive ? '#949cff' : 'transparent',
+              borderColor: '#949cff',
+              color: showOnlyActive ? 'white' : '#949cff',
+              '&:hover': {
+                bgcolor: showOnlyActive ? '#7c84f4' : 'rgba(148, 156, 255, 0.1)',
+                borderColor: '#949cff',
+              }
+            }}
+          >
+            {showOnlyActive ? "Показать все" : "Только активные"}
+          </Button>
         </Box>
 
         {/* СПИСОК ТИКЕТОВ */}
@@ -121,7 +162,7 @@ export const SupportTicketsPage: React.FC = () => {
               >
                 <CardContent sx={{ p: 3 }}>
                   <Stack spacing={2}>
-                    {/* ВЕРХНЯЯ СТРОКА: Юзер и Дата */}
+                    {/* ВЕРХНЯЯ СТРОКА: юзер и дата */}
                     <Box display="flex" justifyContent="space-between" alignItems="center">
                       <Box display="flex" alignItems="center" gap={2}>
                         <Avatar
@@ -138,13 +179,32 @@ export const SupportTicketsPage: React.FC = () => {
                             {ticket.createdAt ? new Date(ticket.createdAt).toLocaleString("ru-RU") : ""}
                           </Typography>
                         </Box>
+                        {/* ОТВЕТ МОДЕРАТОРА */}
+                        {ticket.isResolved && ticket.moderatorResponse && (
+                          <Box sx={{ mt: 1, p: 2, bgcolor: "rgba(148, 156, 255, 0.05)", borderRadius: 2 }}>
+                            <Typography variant="caption" color="text.secondary" display="block" gutterBottom>
+                              Ответ модератора:
+                            </Typography>
+                            <Typography variant="body2">
+                              {ticket.moderatorResponse}
+                            </Typography>
+                          </Box>
+                        )}
                       </Box>
 
-                      <Chip
-                        label="В ожидании"
-                        size="small"
-                        sx={{ bgcolor: SURFACE.softWarning, color: "warning.main" }}
-                      />
+                      {ticket.isResolved ? (
+                        <Chip
+                          label="Закрыт"
+                          size="small"
+                          sx={{ bgcolor: SURFACE.softSuccess, color: "success.main" }}
+                        />
+                      ) : (
+                        <Chip
+                          label="В ожидании"
+                          size="small"
+                          sx={{ bgcolor: SURFACE.softWarning, color: "warning.main" }}
+                        />
+                      )}
                     </Box>
 
                     <Divider />
@@ -156,23 +216,24 @@ export const SupportTicketsPage: React.FC = () => {
                       </Typography>
                     </Box>
 
-                    {/* НИЖНЯЯ СТРОКА: Кнопка действия */}
-                    <Box display="flex" justifyContent="flex-end" mt={1}>
-                      <Button
-                        variant="contained"
-                        startIcon={<CheckCircleOutline />}
-                        onClick={() => handleOpenResolveModal(ticket)}
-                        sx={{
-                          bgcolor: "#949cff",
-                          "&:hover": { bgcolor: "#7c84f4" },
-                          textTransform: "none",
-                          borderRadius: 2,
-                          px: 3,
-                        }}
-                      >
-                        Ответить и закрыть
-                      </Button>
-                    </Box>
+                    {!ticket.isResolved && (
+                      <Box display="flex" justifyContent="flex-end" mt={1}>
+                        <Button
+                          variant="contained"
+                          startIcon={<CheckCircleOutline />}
+                          onClick={() => handleOpenResolveModal(ticket)}
+                          sx={{
+                            bgcolor: "#949cff",
+                            "&:hover": { bgcolor: "#7c84f4" },
+                            textTransform: "none",
+                            borderRadius: 2,
+                            px: 3,
+                          }}
+                        >
+                          Ответить и закрыть
+                        </Button>
+                      </Box>
+                    )}
                   </Stack>
                 </CardContent>
               </Card>
@@ -211,7 +272,7 @@ export const SupportTicketsPage: React.FC = () => {
         <DialogContent>
           <Box sx={{ mt: 2, mb: 3, p: 2, bgcolor: "rgba(148, 156, 255, 0.05)", borderRadius: 2 }}>
             <Typography variant="caption" color="text.secondary" display="block" gutterBottom>
-              Пользователь пишет:
+              Текст обращения:
             </Typography>
             <Typography variant="body1" sx={{ fontStyle: "italic" }}>
               "{selectedTicket?.message}"

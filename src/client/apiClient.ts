@@ -3502,10 +3502,20 @@ export class Client {
     }
 
     /**
+     * @param onlyActive (optional) 
+     * @param search (optional) 
      * @return OK
      */
-    ticketsAll(): Promise<SupportTicketDTO[]> {
-        let url_ = this.baseUrl + "/api/support/tickets";
+    ticketsAll(onlyActive?: boolean | undefined, search?: string | undefined): Promise<SupportTicketDTO[]> {
+        let url_ = this.baseUrl + "/api/support/tickets?";
+        if (onlyActive === null)
+            throw new globalThis.Error("The parameter 'onlyActive' cannot be null.");
+        else if (onlyActive !== undefined)
+            url_ += "onlyActive=" + encodeURIComponent("" + onlyActive) + "&";
+        if (search === null)
+            throw new globalThis.Error("The parameter 'search' cannot be null.");
+        else if (search !== undefined)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {

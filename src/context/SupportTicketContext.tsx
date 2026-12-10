@@ -16,7 +16,7 @@ interface SupportTicketContextProps {
   error: string | null;
 
   // Методы
-  fetchTickets: () => Promise<void>;
+  fetchTickets: (onlyActive?: boolean, search?: string) => Promise<void>;
   fetchTicketById: (id: number) => Promise<SupportTicketDTO | null>;
   fetchTicketsByUserId: (userId: string) => Promise<void>;
   fetchTicketsByModeratorId: (moderatorId: string) => Promise<void>;
@@ -41,11 +41,11 @@ export const SupportTicketProvider: React.FC<{ children: ReactNode }> = ({ child
   const apiClient = new Client(process.env.REACT_APP_API_URL || "");
 
   //Получить все тикеты
-  const fetchTickets = async (): Promise<void> => {
+const fetchTickets = async (onlyActive: boolean = true, search?: string): Promise<void> => {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await apiClient.ticketsAll();
+      const data = await apiClient.ticketsAll(onlyActive, search);
       setTickets(data || []);
     } catch (err) {
       console.error("Ошибка при загрузке тикетов:", err);
